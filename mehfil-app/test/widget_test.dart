@@ -7,27 +7,79 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:mehfil_app/app.dart';
-import 'package:mehfil_app/core/config/env.dart';
+import 'package:mehfil_app/core/storage/local_prefs_service.dart';
+import 'package:mehfil_app/core/storage/secure_storage_service.dart';
+import 'package:mehfil_app/features/auth/presentation/login_screen.dart';
+import 'package:mehfil_app/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeSecureStorageService extends SecureStorageService {
+  String? _access;
+  String? _refresh;
+
+  @override
+  Future<void> saveTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    _access = accessToken;
+    _refresh = refreshToken;
+  }
+
+  @override
+  Future<String?> getAccessToken() async => _access;
+
+  @override
+  Future<String?> getRefreshToken() async => _refresh;
+
+  @override
+  Future<void> clearTokens() async {
+    _access = null;
+    _refresh = null;
+  }
+}
 
 void main() {
-  testWidgets('App renders SplashScreen and navigates to HomePlaceholderScreen', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: MehfilApp()));
+  testWidgets('First launch routes from Splash to Onboarding', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
 
-    // SplashScreen renders app name and loading indicator initially
-    expect(find.text(Env.appName), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          secureStorageServiceProvider.overrideWithValue(
+            _FakeSecureStorageService(),
+          ),
+        ],
+        child: const MehfilApp(),
+      ),
+    );
 
-    // Advance past the 2-second splash delay and settle GoRouter navigation
-    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+  });
 
-    // HomePlaceholderScreen renders with expected Phase 0 content and API URL
-    expect(find.text('Phase 0 Setup Complete'), findsOneWidget);
-    expect(find.text('API Base URL:\n${Env.apiBaseUrl}'), findsOneWidget);
+  testWidgets('Returning unauthenticated user routes to Login', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'mehfil_has_seen_onboarding': true,
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          secureStorageServiceProvider.overrideWithValue(
+            _FakeSecureStorageService(),
+          ),
+        ],
+        child: const MehfilApp(),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }
