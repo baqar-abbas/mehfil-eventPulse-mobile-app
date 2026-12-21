@@ -20,11 +20,7 @@ final dioClientProvider = Provider<DioClient>((ref) {
 });
 
 class DioClient {
-  DioClient({
-    required SecureStorageService secureStorage,
-    required VoidCallback onSessionExpired,
-  }) : _secureStorage = secureStorage,
-       _onSessionExpired = onSessionExpired {
+  DioClient({required this._secureStorage, required this._onSessionExpired}) {
     final baseOptions = BaseOptions(
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 15),
@@ -88,6 +84,8 @@ class DioClient {
       return handler.next(err);
     }
 
+    late final String newAccessToken;
+
     try {
       final refreshResponse = await _refreshDio.post<Map<String, dynamic>>(
         ApiEndpoints.refresh,
@@ -95,28 +93,38 @@ class DioClient {
       );
 
       final data = refreshResponse.data?['data'] as Map<String, dynamic>?;
-      final newAccessToken = data?['accessToken'] as String?;
-      final newRefreshToken = data?['refreshToken'] as String?;
+      final refreshedAccessToken = data?['accessToken'] as String?;
+      final refreshedRefreshToken = data?['refreshToken'] as String?;
 
-      if (newAccessToken == null || newRefreshToken == null) {
+      if (refreshedAccessToken == null || refreshedRefreshToken == null) {
         throw DioException(requestOptions: err.requestOptions);
       }
 
+      newAccessToken = refreshedAccessToken;
+
       await _secureStorage.saveTokens(
-        accessToken: newAccessToken,
-        refreshToken: newRefreshToken,
+        accessToken: refreshedAccessToken,
+        refreshToken: refreshedRefreshToken,
       );
-
-      final retryOptions = err.requestOptions;
-      retryOptions.headers['Authorization'] = 'Bearer $newAccessToken';
-      retryOptions.extra['_retried'] = true;
-
-      final retryResponse = await _dio.fetch<dynamic>(retryOptions);
-      return handler.resolve(retryResponse);
     } on DioException {
       await _secureStorage.clearTokens();
       _onSessionExpired();
       return handler.next(err);
+    }
+
+    final retryOptions = err.requestOptions;
+    retryOptions.headers['Authorization'] = 'Bearer $newAccessToken';
+    retryOptions.extra['_retried'] = true;
+
+    try {
+      final retryResponse = await _dio.fetch<dynamic>(retryOptions);
+      return handler.resolve(retryResponse);
+    } on DioException catch (retryErr) {
+      if (retryErr.response?.statusCode == 401) {
+        await _secureStorage.clearTokens();
+        _onSessionExpired();
+      }
+      return handler.next(retryErr);
     }
   }
 }

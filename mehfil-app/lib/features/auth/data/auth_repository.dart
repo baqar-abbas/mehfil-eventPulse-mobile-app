@@ -16,10 +16,9 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 class AuthRepository {
   AuthRepository({
-    required Dio dio,
-    required SecureStorageService secureStorage,
-  }) : _dio = dio,
-       _secureStorage = secureStorage;
+    required this._dio,
+    required this._secureStorage,
+  });
 
   final Dio _dio;
   final SecureStorageService _secureStorage;
@@ -44,7 +43,7 @@ class AuthRepository {
           'city': city,
         },
       );
-      return _persistAuthResponse(response.data!);
+      return await _persistAuthResponse(response.data!);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
@@ -59,7 +58,7 @@ class AuthRepository {
         ApiEndpoints.login,
         data: {'email': email, 'password': password},
       );
-      return _persistAuthResponse(response.data!);
+      return await _persistAuthResponse(response.data!);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
