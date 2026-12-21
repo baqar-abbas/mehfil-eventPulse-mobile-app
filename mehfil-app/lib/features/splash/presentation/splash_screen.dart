@@ -1,28 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/config/env.dart';
-import '../../../core/router/route_names.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigateNext();
-  }
-
-  Future<void> _navigateNext() async {
-    // Phase 1 will replace this delay with token + /auth/me verification
-    await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    context.goNamed(RouteNames.home);
+    Future.microtask(() {
+      ref.read(authProvider.notifier).initializeApp();
+    });
   }
 
   @override
@@ -44,6 +39,13 @@ class _SplashScreenState extends State<SplashScreen> {
               Env.appName,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Discover events. Scan in seconds.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 24),
