@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth/presentation/signup_screen.dart';
+import '../../features/events/domain/event_model.dart';
 import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/organizer/presentation/create_event_screen.dart';
@@ -33,12 +34,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authProvider);
       final location = state.matchedLocation;
 
-      // 1. Stay on splash until token / /auth/me verification finishes
       if (authState.status == AuthStatus.initial) {
         return location == RoutePaths.splash ? null : RoutePaths.splash;
       }
 
-      // 2. Unauthenticated flow: Onboarding (first launch) -> Login / Signup
       if (authState.status == AuthStatus.unauthenticated) {
         if (!authState.hasSeenOnboarding) {
           return location == RoutePaths.onboarding
@@ -51,7 +50,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return isAuthRoute ? null : RoutePaths.login;
       }
 
-      // 3. Authenticated flow: Role-based landing & route protection
       final isOrganizer = authState.user?.isOrganizer ?? false;
       final defaultHome = isOrganizer
           ? RoutePaths.organizerEvents
@@ -97,6 +95,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.signup,
         name: RouteNames.signup,
         builder: (context, state) => const SignupScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.editEvent,
+        name: RouteNames.editEvent,
+        builder: (context, state) {
+          final event = state.extra is EventModel
+              ? state.extra as EventModel
+              : null;
+          return CreateEventScreen(
+            initialEvent: event,
+            eventId: state.pathParameters['id'],
+          );
+        },
       ),
       ShellRoute(
         builder: (context, state, child) {
