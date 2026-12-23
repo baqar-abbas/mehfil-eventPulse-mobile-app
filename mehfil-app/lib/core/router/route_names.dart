@@ -10,6 +10,7 @@ class RouteNames {
   static const String myTickets = 'myTickets';
   static const String organizerEvents = 'organizerEvents';
   static const String createEvent = 'createEvent';
+  static const String editEvent = 'editEvent';
   static const String profile = 'profile';
 }
 
@@ -25,5 +26,6 @@ class RoutePaths {
   static const String myTickets = '/my-tickets';
   static const String organizerEvents = '/organizer/events';
   static const String createEvent = '/organizer/create';
+  static const String editEvent = '/organizer/events/:id/edit';
   static const String profile = '/profile';
 }
