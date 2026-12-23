@@ -14,4 +14,18 @@ class Env {
   );
 
   static const String appName = 'Mehfil';
+
+  /// Converts relative `/uploads/...` paths returned by Express into full URLs.
+  static String resolveMediaUrl(String path) {
+    if (path.isEmpty) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path;
+    }
+
+    final origin = apiBaseUrl.endsWith('/api')
+        ? apiBaseUrl.substring(0, apiBaseUrl.length - 4)
+        : apiBaseUrl;
+
+    return path.startsWith('/') ? '$origin$path' : '$origin/$path';
+  }
 }
