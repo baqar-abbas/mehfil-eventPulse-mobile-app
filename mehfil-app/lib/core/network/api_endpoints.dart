@@ -7,4 +7,8 @@ class ApiEndpoints {
   static const String refresh = '/auth/refresh';
   static const String logout = '/auth/logout';
   static const String me = '/auth/me';
+
+  static const String events = '/events';
+  static String eventById(String id) => '/events/$id';
+  static const String organizerEvents = '/organizer/events';
 }
