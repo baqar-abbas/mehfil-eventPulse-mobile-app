@@ -108,19 +108,19 @@ class OrganizerEventsRepository {
   }) async {
     try {
       final map = <String, dynamic>{
-        if (title != null) 'title': title,
-        if (description != null) 'description': description,
+        'title': ?title,
+        'description': ?description,
         if (category != null) 'category': category.apiValue,
         if (mode != null) 'mode': mode.apiValue,
-        if (city != null) 'city': city,
-        if (venue != null) 'venue': venue,
-        if (meetingLink != null) 'meetingLink': meetingLink,
+        'city': ?city,
+        'venue': ?venue,
+        'meetingLink': ?meetingLink,
         if (startDate != null) 'startDate': startDate.toUtc().toIso8601String(),
         if (endDate != null) 'endDate': endDate.toUtc().toIso8601String(),
         if (capacity != null) 'capacity': capacity.toString(),
         if (pricingType != null) 'pricingType': pricingType.apiValue,
         if (price != null) 'price': price.toString(),
-        if (currency != null) 'currency': currency,
+        'currency': ?currency,
         if (status != null) 'status': status.apiValue,
         if (removeBanner) 'removeBanner': 'true',
       };
