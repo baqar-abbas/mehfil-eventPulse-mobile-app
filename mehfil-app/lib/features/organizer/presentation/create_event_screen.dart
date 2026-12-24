@@ -112,10 +112,15 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
 
   Future<void> _pickDateTime({required bool isStart}) async {
     final initial = isStart ? _startDate : _endDate;
+    final earliestAllowed = DateTime.now().subtract(const Duration(days: 1));
+    final firstDate = initial.isBefore(earliestAllowed)
+        ? initial
+        : earliestAllowed;
+
     final date = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+      firstDate: firstDate,
       lastDate: DateTime.now().add(const Duration(days: 730)),
     );
     if (date == null || !mounted) return;
@@ -538,6 +543,18 @@ class _BannerPickerCard extends StatelessWidget {
         height: 170,
         width: double.infinity,
         fit: BoxFit.cover,
+        placeholder: (_, _) => Container(
+          height: 170,
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        errorWidget: (_, _, _) => Container(
+          height: 170,
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: const Center(
+            child: Icon(Icons.broken_image_outlined, size: 40),
+          ),
+        ),
       );
     } else {
       preview = Container(
