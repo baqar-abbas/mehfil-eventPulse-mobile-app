@@ -398,6 +398,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
                         ? 'Already Booked'
                         : event.isCancelled
                         ? 'Cancelled'
+                        : event.isPast
+                        ? 'Event Ended'
                         : isSoldOut
                         ? 'Sold Out'
                         : 'Book Seat',

@@ -12,6 +12,7 @@ import 'package:mehfil_app/core/config/env.dart';
 import 'package:mehfil_app/core/storage/local_prefs_service.dart';
 import 'package:mehfil_app/core/storage/secure_storage_service.dart';
 import 'package:mehfil_app/features/auth/presentation/login_screen.dart';
+import 'package:mehfil_app/features/events/domain/event_detail_model.dart';
 import 'package:mehfil_app/features/events/domain/event_model.dart';
 import 'package:mehfil_app/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -137,6 +138,96 @@ void main() {
       expect(event.priceLabel, 'Pay at Venue • PKR 500');
       expect(event.locationLabel, 'Arfa Tower, Lahore');
       expect(event.organizer.displayName, 'GDG Lahore');
+    });
+  });
+
+  group('Phase 3 discovery & profile models', () {
+    final sampleEventJson = {
+      'id': 'evt_2',
+      'title': 'Global Open-Source Sprint',
+      'description': 'Remote weekend sprint for Flutter & Node.js.',
+      'category': 'tech',
+      'mode': 'online',
+      'city': 'Online',
+      'venue': '',
+      'meetingLink': '',
+      'startDate': '2027-01-10T10:00:00.000Z',
+      'endDate': '2027-01-10T14:00:00.000Z',
+      'capacity': 500,
+      'bookedSeats': 76,
+      'pricingType': 'free',
+      'price': 0,
+      'currency': 'USD',
+      'bannerUrl': '',
+      'status': 'published',
+      'organizer': {
+        'id': 'org_2',
+        'name': 'Omar Farooq',
+        'organizationName': 'OpenSource Global',
+        'city': 'London',
+      },
+    };
+
+    test('PaginatedEventsResult.fromJson parses events, meta & cities', () {
+      final result = PaginatedEventsResult.fromJson({
+        'events': [sampleEventJson],
+        'pagination': {
+          'page': 1,
+          'limit': 4,
+          'total': 9,
+          'totalPages': 3,
+          'hasMore': true,
+        },
+        'availableCities': ['Dubai', 'Islamabad', 'Karachi', 'Lahore'],
+      });
+
+      expect(result.events, hasLength(1));
+      expect(result.events.first.title, 'Global Open-Source Sprint');
+      expect(result.pagination.page, 1);
+      expect(result.pagination.limit, 4);
+      expect(result.pagination.total, 9);
+      expect(result.pagination.totalPages, 3);
+      expect(result.pagination.hasMore, isTrue);
+      expect(result.availableCities, ['Dubai', 'Islamabad', 'Karachi', 'Lahore']);
+    });
+
+    test('EventDetailResult.fromJson parses event, follow & booking flags', () {
+      final detail = EventDetailResult.fromJson({
+        'event': sampleEventJson,
+        'isFollowed': true,
+        'followerCount': 14,
+        'hasBooked': false,
+      });
+
+      expect(detail.event.id, 'evt_2');
+      expect(detail.isFollowed, isTrue);
+      expect(detail.followerCount, 14);
+      expect(detail.hasBooked, isFalse);
+
+      final toggled = detail.copyWith(isFollowed: false, followerCount: 13);
+      expect(toggled.isFollowed, isFalse);
+      expect(toggled.followerCount, 13);
+    });
+
+    test('OrganizerPublicProfile.fromJson parses organizer, counts & events', () {
+      final profile = OrganizerPublicProfile.fromJson({
+        'organizer': {
+          'id': 'org_2',
+          'name': 'Omar Farooq',
+          'organizationName': 'OpenSource Global',
+          'city': 'London',
+        },
+        'followerCount': 22,
+        'isFollowed': true,
+        'upcomingEvents': [sampleEventJson],
+      });
+
+      expect(profile.organizer.displayName, 'OpenSource Global');
+      expect(profile.organizer.city, 'London');
+      expect(profile.followerCount, 22);
+      expect(profile.isFollowed, isTrue);
+      expect(profile.upcomingEvents, hasLength(1));
+      expect(profile.upcomingEvents.first.id, 'evt_2');
     });
   });
 }
