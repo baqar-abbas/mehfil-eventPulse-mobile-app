@@ -6,6 +6,8 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/events/domain/event_model.dart';
+import '../../features/events/presentation/event_detail_screen.dart';
+import '../../features/events/presentation/organizer_profile_screen.dart';
 import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/organizer/presentation/create_event_screen.dart';
@@ -65,7 +67,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return defaultHome;
       }
 
-      if (!isOrganizer && location.startsWith('/organizer')) {
+      if (!isOrganizer && location.startsWith('/organizer/')) {
         return RoutePaths.explore;
       }
 
@@ -108,6 +110,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             eventId: state.pathParameters['id'],
           );
         },
+      ),
+      GoRoute(
+        path: RoutePaths.eventDetail,
+        name: RouteNames.eventDetail,
+        builder: (context, state) => EventDetailScreen(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.organizerProfile,
+        name: RouteNames.organizerProfile,
+        builder: (context, state) => OrganizerProfileScreen(
+          organizerId: state.pathParameters['id']!,
+        ),
       ),
       ShellRoute(
         builder: (context, state, child) {
