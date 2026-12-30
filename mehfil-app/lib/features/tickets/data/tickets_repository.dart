@@ -17,9 +17,7 @@ final ticketsRepositoryProvider = Provider<TicketsRepository>((ref) {
 });
 
 class TicketsRepository {
-  TicketsRepository({required Dio dio, required LocalPrefsService prefs})
-    : _dio = dio,
-      _prefs = prefs;
+  TicketsRepository({required this._dio, required this._prefs});
 
   final Dio _dio;
   final LocalPrefsService _prefs;
