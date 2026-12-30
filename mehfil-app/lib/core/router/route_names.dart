@@ -10,6 +10,7 @@ class RouteNames {
   static const String eventDetail = 'eventDetail';
   static const String organizerProfile = 'organizerProfile';
   static const String myTickets = 'myTickets';
+  static const String qrPass = 'qrPass';
   static const String organizerEvents = 'organizerEvents';
   static const String createEvent = 'createEvent';
   static const String editEvent = 'editEvent';
@@ -28,6 +29,7 @@ class RoutePaths {
   static const String eventDetail = '/events/:id';
   static const String organizerProfile = '/organizers/:id';
   static const String myTickets = '/my-tickets';
+  static const String qrPass = '/tickets/:id';
   static const String organizerEvents = '/organizer/events';
   static const String createEvent = '/organizer/create';
   static const String editEvent = '/organizer/events/:id/edit';

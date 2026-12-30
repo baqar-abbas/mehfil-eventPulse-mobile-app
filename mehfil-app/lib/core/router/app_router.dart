@@ -14,7 +14,9 @@ import '../../features/organizer/presentation/create_event_screen.dart';
 import '../../features/organizer/presentation/organizer_events_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
+import '../../features/tickets/domain/ticket_model.dart';
 import '../../features/tickets/presentation/my_tickets_screen.dart';
+import '../../features/tickets/presentation/qr_pass_screen.dart';
 import 'role_scaffold_shell.dart';
 import 'route_names.dart';
 
@@ -71,7 +73,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return RoutePaths.explore;
       }
 
-      if (isOrganizer && location == RoutePaths.myTickets) {
+      if (isOrganizer &&
+          (location == RoutePaths.myTickets ||
+              location.startsWith('/tickets/'))) {
         return RoutePaths.organizerEvents;
       }
 
@@ -124,6 +128,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => OrganizerProfileScreen(
           organizerId: state.pathParameters['id']!,
         ),
+      ),
+      GoRoute(
+        path: RoutePaths.qrPass,
+        name: RouteNames.qrPass,
+        builder: (context, state) {
+          final ticket = state.extra is TicketModel
+              ? state.extra as TicketModel
+              : null;
+          return QrPassScreen(
+            ticketId: state.pathParameters['id']!,
+            initialTicket: ticket,
+          );
+        },
       ),
       ShellRoute(
         builder: (context, state, child) {
