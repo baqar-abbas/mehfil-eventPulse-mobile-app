@@ -8,6 +8,7 @@ import '../../../core/config/env.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_names.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
+import '../../tickets/presentation/providers/tickets_provider.dart';
 import '../data/events_repository.dart';
 import '../domain/event_detail_model.dart';
 import '../domain/event_model.dart';
@@ -89,10 +90,118 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
     }
   }
 
+  Future<void> _openBookingSheet(EventDetailResult detail) async {
+    final event = detail.event;
+    final theme = Theme.of(context);
+    final dateFmt = DateFormat('EEE, d MMM yyyy • h:mm a');
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Confirm Your Seat',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                event.title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${dateFmt.format(event.startDate)} • ${event.locationLabel}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      event.isFree ? 'Free RSVP' : 'Pay at Venue',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      event.isFree ? 'PKR 0' : event.priceLabel,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!event.isFree) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Your QR pass will be issued now. Pay the amount at the entrance desk during check-in.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Confirm & Get QR Pass'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final ticket = await ref.read(ticketsProvider.notifier).bookEvent(event.id);
+    if (!mounted) return;
+    if (ticket == null) {
+      final err = ref.read(ticketsProvider).errorMessage;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err ?? 'Could not book ticket')),
+      );
+      return;
+    }
+    await _loadDetail();
+    await ref.read(exploreProvider.notifier).loadInitial();
+    if (!mounted) return;
+    await context.pushNamed(
+      RouteNames.qrPass,
+      pathParameters: {'id': ticket.id},
+      extra: ticket,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currentUserId = ref.watch(authProvider.select((s) => s.user?.id));
+    final currentUser = ref.watch(authProvider.select((s) => s.user));
+    final currentUserId = currentUser?.id;
+    final isOrganizerAccount = currentUser?.isOrganizer ?? false;
+    final isBooking = ref.watch(ticketsProvider.select((s) => s.isBooking));
 
     if (_isLoading) {
       return Scaffold(
@@ -375,35 +484,39 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
-                  onPressed:
-                      (event.isCancelled ||
-                          event.isPast ||
-                          isSoldOut ||
-                          isOwnEvent ||
-                          detail.hasBooked)
+                  onPressed: isBooking
                       ? null
-                      : () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'QR Ticket Booking launches in Phase 4!',
-                              ),
-                            ),
-                          );
-                        },
-                  child: Text(
-                    isOwnEvent
-                        ? 'Your Event'
-                        : detail.hasBooked
-                        ? 'Already Booked'
-                        : event.isCancelled
-                        ? 'Cancelled'
-                        : event.isPast
-                        ? 'Event Ended'
-                        : isSoldOut
-                        ? 'Sold Out'
-                        : 'Book Seat',
-                  ),
+                      : isOrganizerAccount
+                      ? null
+                      : detail.hasBooked
+                      ? () => context.goNamed(RouteNames.myTickets)
+                      : (event.isCancelled ||
+                            event.isPast ||
+                            isSoldOut ||
+                            isOwnEvent)
+                      ? null
+                      : () => _openBookingSheet(detail),
+                  child: isBooking
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          isOwnEvent
+                              ? 'Your Event'
+                              : isOrganizerAccount
+                              ? 'Attendee Only'
+                              : detail.hasBooked
+                              ? 'View My Tickets'
+                              : event.isCancelled
+                              ? 'Cancelled'
+                              : event.isPast
+                              ? 'Event Ended'
+                              : isSoldOut
+                              ? 'Sold Out'
+                              : 'Book Seat',
+                        ),
                 ),
               ),
             ],
