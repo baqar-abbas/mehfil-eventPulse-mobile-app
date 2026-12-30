@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
 
     <!-- usesCleartextTraffic allows local HTTP dev API (http://<LAN_IP>:5000); switch to HTTPS in production -->
     <application
