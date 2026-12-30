@@ -10,7 +10,12 @@ class ApiEndpoints {
 
   static const String events = '/events';
   static String eventById(String id) => '/events/$id';
+  static String bookEvent(String id) => '/events/$id/book';
   static const String organizerEvents = '/organizer/events';
   static String organizerById(String id) => '/organizer/$id';
   static String followOrganizer(String id) => '/organizer/$id/follow';
+
+  static const String myTickets = '/tickets/my';
+  static String ticketById(String id) => '/tickets/$id';
+  static String cancelTicket(String id) => '/tickets/$id/cancel';
 }
