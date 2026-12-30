@@ -11,6 +11,8 @@ class ApiEndpoints {
   static const String events = '/events';
   static String eventById(String id) => '/events/$id';
   static String bookEvent(String id) => '/events/$id/book';
+  static String checkInEvent(String id) => '/events/$id/check-in';
+  static String eventAttendees(String id) => '/events/$id/attendees';
   static const String organizerEvents = '/organizer/events';
   static String organizerById(String id) => '/organizer/$id';
   static String followOrganizer(String id) => '/organizer/$id/follow';
