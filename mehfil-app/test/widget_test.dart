@@ -15,6 +15,7 @@ import 'package:mehfil_app/features/auth/presentation/login_screen.dart';
 import 'package:mehfil_app/features/events/domain/event_detail_model.dart';
 import 'package:mehfil_app/features/events/domain/event_model.dart';
 import 'package:mehfil_app/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:mehfil_app/features/tickets/domain/ticket_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSecureStorageService extends SecureStorageService {
@@ -228,6 +229,73 @@ void main() {
       expect(profile.isFollowed, isTrue);
       expect(profile.upcomingEvents, hasLength(1));
       expect(profile.upcomingEvents.first.id, 'evt_2');
+    });
+  });
+
+  group('Phase 4 ticket serialization', () {
+    test('TicketModel.fromJson and toJson round-trip free & paid tickets', () {
+      final paidJson = {
+        'id': 'tkt_1',
+        'ticketCode': 'MEH-AB12CD34',
+        'qrToken': 'token_hex_abc',
+        'status': 'valid',
+        'paymentMethod': 'pay_at_venue',
+        'paymentStatus': 'pending',
+        'amountDue': 500,
+        'amountPaid': 0,
+        'currency': 'PKR',
+        'checkedInAt': null,
+        'cancelledAt': null,
+        'createdAt': '2026-12-30T10:00:00.000Z',
+        'event': {
+          'id': 'evt_10',
+          'title': 'CodeFest 2027',
+          'category': 'university',
+          'mode': 'in_person',
+          'city': 'Lahore',
+          'venue': 'FAST NUCES',
+          'meetingLink': '',
+          'startDate': '2027-01-15T09:00:00.000Z',
+          'endDate': '2027-01-15T18:00:00.000Z',
+          'bannerUrl': '/uploads/events/test.png',
+          'status': 'published',
+          'organizer': {
+            'id': 'org_1',
+            'name': 'Hamza',
+            'organizationName': 'GDG Lahore',
+            'city': 'Lahore',
+          },
+        },
+        'attendee': {
+          'id': 'att_1',
+          'name': 'Ayesha',
+          'email': 'attendee@mehfil.dev',
+          'city': 'Lahore',
+        },
+      };
+
+      final parsed = TicketModel.fromJson(paidJson);
+      expect(parsed.id, 'tkt_1');
+      expect(parsed.ticketCode, 'MEH-AB12CD34');
+      expect(parsed.isValid, isTrue);
+      expect(parsed.paymentDisplayLabel, 'PKR 500 • Pay at Venue');
+      expect(parsed.event.organizerName, 'GDG Lahore');
+      expect(parsed.attendeeName, 'Ayesha');
+
+      final roundTripped = TicketModel.fromJson(parsed.toJson());
+      expect(roundTripped.id, parsed.id);
+      expect(roundTripped.ticketCode, parsed.ticketCode);
+      expect(roundTripped.qrToken, parsed.qrToken);
+      expect(roundTripped.status, parsed.status);
+      expect(roundTripped.paymentMethod, parsed.paymentMethod);
+      expect(roundTripped.paymentStatus, parsed.paymentStatus);
+      expect(roundTripped.amountDue, parsed.amountDue);
+      expect(roundTripped.currency, parsed.currency);
+      expect(roundTripped.event.id, parsed.event.id);
+      expect(roundTripped.event.organizerName, parsed.event.organizerName);
+      expect(roundTripped.attendeeName, parsed.attendeeName);
+      expect(roundTripped.attendeeEmail, parsed.attendeeEmail);
+      expect(roundTripped.createdAt.toUtc(), parsed.createdAt.toUtc());
     });
   });
 }
