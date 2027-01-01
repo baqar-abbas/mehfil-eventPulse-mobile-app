@@ -11,7 +11,9 @@ import '../../features/events/presentation/organizer_profile_screen.dart';
 import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/organizer/presentation/create_event_screen.dart';
+import '../../features/organizer/presentation/event_attendees_screen.dart';
 import '../../features/organizer/presentation/organizer_events_screen.dart';
+import '../../features/organizer/presentation/qr_scanner_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/tickets/domain/ticket_model.dart';
@@ -141,6 +143,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             initialTicket: ticket,
           );
         },
+      ),
+      GoRoute(
+        path: RoutePaths.qrScanner,
+        name: RouteNames.qrScanner,
+        builder: (context, state) => QrScannerScreen(
+          eventId: state.pathParameters['id']!,
+          eventTitle: state.extra is String ? state.extra as String : null,
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.eventAttendees,
+        name: RouteNames.eventAttendees,
+        builder: (context, state) => EventAttendeesScreen(
+          eventId: state.pathParameters['id']!,
+          eventTitle: state.extra is String ? state.extra as String : null,
+        ),
       ),
       ShellRoute(
         builder: (context, state, child) {

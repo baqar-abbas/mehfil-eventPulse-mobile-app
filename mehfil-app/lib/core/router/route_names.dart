@@ -14,6 +14,8 @@ class RouteNames {
   static const String organizerEvents = 'organizerEvents';
   static const String createEvent = 'createEvent';
   static const String editEvent = 'editEvent';
+  static const String qrScanner = 'qrScanner';
+  static const String eventAttendees = 'eventAttendees';
   static const String profile = 'profile';
 }
 
@@ -33,5 +35,7 @@ class RoutePaths {
   static const String organizerEvents = '/organizer/events';
   static const String createEvent = '/organizer/create';
   static const String editEvent = '/organizer/events/:id/edit';
+  static const String qrScanner = '/organizer/events/:id/scan';
+  static const String eventAttendees = '/organizer/events/:id/attendees';
   static const String profile = '/profile';
 }
