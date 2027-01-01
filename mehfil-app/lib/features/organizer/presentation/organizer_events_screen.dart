@@ -163,6 +163,26 @@ class _OrganizerEventsScreenState extends ConsumerState<OrganizerEventsScreen> {
                   onDelete: event.bookedSeats == 0
                       ? () => _confirmDelete(event)
                       : null,
+                  onScanQr: () async {
+                    await context.pushNamed(
+                      RouteNames.qrScanner,
+                      pathParameters: {'id': event.id},
+                      extra: event.title,
+                    );
+                    if (mounted) {
+                      ref.read(organizerEventsProvider.notifier).loadEvents();
+                    }
+                  },
+                  onViewAttendees: () async {
+                    await context.pushNamed(
+                      RouteNames.eventAttendees,
+                      pathParameters: {'id': event.id},
+                      extra: event.title,
+                    );
+                    if (mounted) {
+                      ref.read(organizerEventsProvider.notifier).loadEvents();
+                    }
+                  },
                 ),
                 const SizedBox(height: 12),
               ],
@@ -263,12 +283,16 @@ class _OrganizerEventCard extends StatelessWidget {
     required this.onEdit,
     required this.onCancel,
     required this.onDelete,
+    required this.onScanQr,
+    required this.onViewAttendees,
   });
 
   final EventModel event;
   final VoidCallback onEdit;
   final VoidCallback? onCancel;
   final VoidCallback? onDelete;
+  final VoidCallback onScanQr;
+  final VoidCallback onViewAttendees;
 
   @override
   Widget build(BuildContext context) {
@@ -398,6 +422,35 @@ class _OrganizerEventCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 LinearProgressIndicator(value: progress),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: onViewAttendees,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                        ),
+                        icon: const Icon(Icons.groups_outlined, size: 18),
+                        label: const Text('Attendees'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: event.isCancelled ? null : onScanQr,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                        ),
+                        icon: const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          size: 18,
+                        ),
+                        label: const Text('Scan QR'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
