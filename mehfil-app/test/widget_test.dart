@@ -15,6 +15,7 @@ import 'package:mehfil_app/features/auth/presentation/login_screen.dart';
 import 'package:mehfil_app/features/events/domain/event_detail_model.dart';
 import 'package:mehfil_app/features/events/domain/event_model.dart';
 import 'package:mehfil_app/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:mehfil_app/features/organizer/domain/check_in_models.dart';
 import 'package:mehfil_app/features/tickets/domain/ticket_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -296,6 +297,117 @@ void main() {
       expect(roundTripped.attendeeName, parsed.attendeeName);
       expect(roundTripped.attendeeEmail, parsed.attendeeEmail);
       expect(roundTripped.createdAt.toUtc(), parsed.createdAt.toUtc());
+    });
+  });
+
+  group('Phase 5 gate check-in & attendees models', () {
+    Map<String, dynamic> buildTicketJson({
+      String status = 'valid',
+      String paymentStatus = 'pending',
+      num amountPaid = 0,
+      String? checkedInAt,
+    }) => {
+      'id': 'tkt_5',
+      'ticketCode': 'MEH-55AA11BB',
+      'qrToken': 'qr_token_55aa11bb',
+      'status': status,
+      'paymentMethod': 'pay_at_venue',
+      'paymentStatus': paymentStatus,
+      'amountDue': 500,
+      'amountPaid': amountPaid,
+      'currency': 'PKR',
+      'checkedInAt': checkedInAt,
+      'cancelledAt': null,
+      'createdAt': '2027-01-01T10:00:00.000Z',
+      'event': {
+        'id': 'evt_5',
+        'title': 'Mehfil Gate Summit',
+        'category': 'tech',
+        'mode': 'in_person',
+        'city': 'Lahore',
+        'venue': 'Arfa Tower',
+        'meetingLink': '',
+        'startDate': '2027-02-01T10:00:00.000Z',
+        'endDate': '2027-02-01T13:00:00.000Z',
+        'bannerUrl': '',
+        'status': 'published',
+        'organizer': {
+          'id': 'org_5',
+          'name': 'Hamza',
+          'organizationName': 'GDG Lahore',
+          'city': 'Lahore',
+        },
+      },
+      'attendee': {
+        'id': 'att_5',
+        'name': 'Bilal',
+        'email': 'bilal@example.com',
+        'city': 'Lahore',
+      },
+    };
+
+    test('CheckInResult.fromJson parses paymentPending and checkedIn states', () {
+      final pending = CheckInResult.fromJson({
+        'paymentPending': true,
+        'checkedIn': false,
+        'ticket': buildTicketJson(),
+      });
+
+      expect(pending.paymentPending, isTrue);
+      expect(pending.checkedIn, isFalse);
+      expect(pending.ticket.isValid, isTrue);
+      expect(pending.ticket.paymentStatus, PaymentStatus.pending);
+
+      final confirmed = CheckInResult.fromJson({
+        'paymentPending': false,
+        'checkedIn': true,
+        'ticket': buildTicketJson(
+          status: 'checked_in',
+          paymentStatus: 'paid',
+          amountPaid: 500,
+          checkedInAt: '2027-02-01T10:15:00.000Z',
+        ),
+      });
+
+      expect(confirmed.paymentPending, isFalse);
+      expect(confirmed.checkedIn, isTrue);
+      expect(confirmed.ticket.isCheckedIn, isTrue);
+      expect(confirmed.ticket.paymentStatus, PaymentStatus.paid);
+      expect(confirmed.ticket.amountPaid, 500);
+      expect(confirmed.ticket.checkedInAt, isNotNull);
+    });
+
+    test('EventAttendeesResult.fromJson parses attendee list and stats', () {
+      final result = EventAttendeesResult.fromJson({
+        'attendees': [
+          buildTicketJson(
+            status: 'checked_in',
+            paymentStatus: 'paid',
+            amountPaid: 500,
+            checkedInAt: '2027-02-01T10:15:00.000Z',
+          ),
+        ],
+        'stats': {
+          'checkedInCount': 1,
+          'bookedSeats': 10,
+          'capacity': 50,
+          'validCount': 9,
+          'cancelledCount': 0,
+          'pendingPaymentCount': 4,
+          'totalCollected': 500,
+          'currency': 'PKR',
+        },
+      });
+
+      expect(result.attendees, hasLength(1));
+      expect(result.attendees.first.attendeeName, 'Bilal');
+      expect(result.stats.checkedInCount, 1);
+      expect(result.stats.bookedSeats, 10);
+      expect(result.stats.capacity, 50);
+      expect(result.stats.validCount, 9);
+      expect(result.stats.pendingPaymentCount, 4);
+      expect(result.stats.totalCollected, 500);
+      expect(result.stats.currency, 'PKR');
     });
   });
 }
