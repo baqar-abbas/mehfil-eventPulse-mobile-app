@@ -131,6 +131,7 @@ class TicketModel {
     required this.event,
     required this.attendeeName,
     required this.attendeeEmail,
+    this.attendeeCity = '',
     required this.createdAt,
     this.checkedInAt,
     this.cancelledAt,
@@ -148,6 +149,7 @@ class TicketModel {
   final TicketEventSummary event;
   final String attendeeName;
   final String attendeeEmail;
+  final String attendeeCity;
   final DateTime createdAt;
   final DateTime? checkedInAt;
   final DateTime? cancelledAt;
@@ -181,6 +183,8 @@ class TicketModel {
       attendeeName: (attendee['name'] ?? json['attendeeName'] ?? '') as String,
       attendeeEmail:
           (attendee['email'] ?? json['attendeeEmail'] ?? '') as String,
+      attendeeCity:
+          (attendee['city'] ?? json['attendeeCity'] ?? '') as String,
       createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
       checkedInAt: json['checkedInAt'] != null
           ? DateTime.parse(json['checkedInAt'] as String).toLocal()
@@ -203,7 +207,11 @@ class TicketModel {
       'amountPaid': amountPaid,
       'currency': currency,
       'event': event.toJson(),
-      'attendee': {'name': attendeeName, 'email': attendeeEmail},
+      'attendee': {
+        'name': attendeeName,
+        'email': attendeeEmail,
+        'city': attendeeCity,
+      },
       'createdAt': createdAt.toUtc().toIso8601String(),
       'checkedInAt': ?checkedInAt?.toUtc().toIso8601String(),
       'cancelledAt': ?cancelledAt?.toUtc().toIso8601String(),

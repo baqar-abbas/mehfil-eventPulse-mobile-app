@@ -141,6 +141,133 @@ class _EventAttendeesScreenState extends ConsumerState<EventAttendeesScreen> {
     }
   }
 
+  Future<void> _showAttendeeDetails(TicketModel ticket) async {
+    final theme = Theme.of(context);
+    final fullDateFmt = DateFormat('EEE, d MMM yyyy • h:mm a');
+    final initial = ticket.attendeeName.trim().isNotEmpty
+        ? ticket.attendeeName.trim()[0].toUpperCase()
+        : 'A';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    child: Text(
+                      initial,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ticket.attendeeName,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          ticket.ticketCode,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Chip(
+                    label: Text(ticket.status.label),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+              const Divider(height: 24),
+              _AttendeeDetailRow(
+                icon: Icons.email_outlined,
+                label: 'Email',
+                value: ticket.attendeeEmail.isNotEmpty
+                    ? ticket.attendeeEmail
+                    : 'Not provided',
+              ),
+              const SizedBox(height: 10),
+              _AttendeeDetailRow(
+                icon: Icons.location_city_outlined,
+                label: 'City',
+                value: ticket.attendeeCity.isNotEmpty
+                    ? ticket.attendeeCity
+                    : 'Not specified',
+              ),
+              const SizedBox(height: 10),
+              _AttendeeDetailRow(
+                icon: Icons.event_note_outlined,
+                label: 'Booked At',
+                value: fullDateFmt.format(ticket.createdAt),
+              ),
+              const SizedBox(height: 10),
+              _AttendeeDetailRow(
+                icon: Icons.payments_outlined,
+                label: 'Payment',
+                value: ticket.paymentDisplayLabel,
+              ),
+              if (ticket.checkedInAt != null) ...[
+                const SizedBox(height: 10),
+                _AttendeeDetailRow(
+                  icon: Icons.task_alt_rounded,
+                  label: 'Checked In',
+                  value: fullDateFmt.format(ticket.checkedInAt!),
+                ),
+              ],
+              if (ticket.cancelledAt != null) ...[
+                const SizedBox(height: 10),
+                _AttendeeDetailRow(
+                  icon: Icons.cancel_outlined,
+                  label: 'Cancelled',
+                  value: fullDateFmt.format(ticket.cancelledAt!),
+                ),
+              ],
+              const SizedBox(height: 20),
+              if (ticket.isValid) ...[
+                FilledButton.icon(
+                  onPressed: _checkingInTicketId == ticket.id
+                      ? null
+                      : () {
+                          Navigator.of(sheetContext).pop();
+                          _manualCheckIn(ticket);
+                        },
+                  icon: const Icon(Icons.check_circle_outline_rounded),
+                  label: const Text('Check In Attendee'),
+                ),
+                const SizedBox(height: 8),
+              ],
+              TextButton(
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -321,7 +448,9 @@ class _EventAttendeesScreenState extends ConsumerState<EventAttendeesScreen> {
         final isBusy = _checkingInTicketId == ticket.id;
 
         return Card(
+          clipBehavior: Clip.antiAlias,
           child: ListTile(
+            onTap: () => _showAttendeeDetails(ticket),
             title: Text(
               ticket.attendeeName,
               style: const TextStyle(fontWeight: FontWeight.w600),
@@ -352,6 +481,47 @@ class _EventAttendeesScreenState extends ConsumerState<EventAttendeesScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _AttendeeDetailRow extends StatelessWidget {
+  const _AttendeeDetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 86,
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

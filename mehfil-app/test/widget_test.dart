@@ -282,6 +282,7 @@ void main() {
       expect(parsed.paymentDisplayLabel, 'PKR 500 • Pay at Venue');
       expect(parsed.event.organizerName, 'GDG Lahore');
       expect(parsed.attendeeName, 'Ayesha');
+      expect(parsed.attendeeCity, 'Lahore');
 
       final roundTripped = TicketModel.fromJson(parsed.toJson());
       expect(roundTripped.id, parsed.id);
@@ -296,6 +297,7 @@ void main() {
       expect(roundTripped.event.organizerName, parsed.event.organizerName);
       expect(roundTripped.attendeeName, parsed.attendeeName);
       expect(roundTripped.attendeeEmail, parsed.attendeeEmail);
+      expect(roundTripped.attendeeCity, parsed.attendeeCity);
       expect(roundTripped.createdAt.toUtc(), parsed.createdAt.toUtc());
     });
   });
